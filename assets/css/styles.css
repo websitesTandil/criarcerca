@@ -306,6 +306,19 @@
     flex-wrap: wrap;
   }
 
+  /* En mobile el select de categoría ya trae su propio rótulo
+     (.select-label: "Seleccioná la categoría"), así que este queda oculto ahí. */
+  .category-filters-label {
+    display: block;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    margin: 0 0 10px;
+  }
+  @media (max-width: 600px) {
+    .category-filters-label { display: none; }
+  }
+
   .filter-btn {
     background: var(--cream);
     border: 1.5px solid var(--sand);

@@ -168,9 +168,20 @@ function renderProviders() {
       empty.style.display = 'none';
       return;
     }
-    empty.querySelector('p').textContent = currentSearch.trim()
-      ? 'Probá con otra búsqueda o mirá el resto del directorio'
-      : emptyDefaultText;
+    const emptyTitle = empty.querySelector('h3');
+    const emptyText = empty.querySelector('p');
+    const term = currentSearch.trim();
+    if (term) {
+      emptyTitle.textContent = 'No hay resultados dentro de la categoría elegida';
+      const link = document.createElement('a');
+      link.href = `../servicios.html?q=${encodeURIComponent(term)}`;
+      link.textContent = 'Buscar en todo el directorio';
+      emptyText.textContent = '';
+      emptyText.append(link);
+    } else {
+      emptyTitle.textContent = emptyDefaultTitle;
+      emptyText.textContent = emptyDefaultText;
+    }
     empty.style.display = 'block';
     return;
   }
@@ -274,6 +285,7 @@ window.setSubcategoryFromSelect = function(value) {
 // "otras categorías"), igual que en servicios.html. Filtra a medida que se
 // escribe (el botón "Buscar" y Enter hacen lo mismo).
 const emptyDefaultText = document.querySelector('#emptyState p')?.textContent || '';
+const emptyDefaultTitle = document.querySelector('#emptyState h3')?.textContent || '';
 
 function addSearchBar() {
   const subtitle = document.querySelector('.search-section p');

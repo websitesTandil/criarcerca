@@ -5,8 +5,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
 import { CATEGORIES } from "./categories.js";
-import { providerCardHtml, setupModal, observeFadeIns, matchesSearch, categoriesOf, trackSearch } from "./directory-common.js";
+import { providerCardHtml, setupModal, observeFadeIns, matchesSearch, categoriesOf, trackSearch, trackCategoryFilter } from "./directory-common.js";
 import { mountPartials, categoryPageFor } from "./partials.js";
+
+// Expuesto en window: se llama desde el onclick inline de las pastillas-link
+// (ver renderCategoryFilters), que corren en el scope global, no el del módulo.
+window.trackCategoryFilter = trackCategoryFilter;
 
 mountPartials('');
 
@@ -34,7 +38,14 @@ async function loadProviders() {
     );
     const snapshot = await getDocs(q);
     allProviders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    renderProviders();
+    // ?q=<término>: llega desde "Buscar en todo el directorio" de una categoría.
+    const initialQuery = new URLSearchParams(window.location.search).get('q');
+    if (initialQuery) {
+      document.getElementById('searchInput').value = initialQuery;
+      window.filterProviders();
+    } else {
+      renderProviders();
+    }
   } catch (err) {
     console.error("Error cargando providers:", err);
     document.getElementById('providersGrid').innerHTML = `
@@ -119,27 +130,31 @@ function renderCategoryFilters() {
     page: categoryPageFor(c.value),
   }));
 
+  // Las que navegan (tienen página propia) registran el click antes de salir
+  // de la página; las que filtran en el lugar ya se registran en setCategory.
   wrap.insertAdjacentHTML('beforeend',
     items.map(it => it.page
-      ? `<a class="filter-btn" href="categorias/${it.page}">${it.label}</a>`
+      ? `<a class="filter-btn" href="categorias/${it.page}" onclick="trackCategoryFilter('${it.value}','servicios')">${it.label}</a>`
       : `<button class="filter-btn" onclick="setCategory('${it.value}', this)">${it.label}</button>`
     ).join('')
   );
 
-  const selectOptions = [`<option value="#todos" selected>Todos</option>`]
-    .concat(items.map(it => `<option value="${it.page ? 'categorias/' + it.page : '#' + it.value}">${it.label}</option>`))
+  const selectOptions = [`<option value="#todos" data-cat="todos" selected>Todos</option>`]
+    .concat(items.map(it => `<option value="${it.page ? 'categorias/' + it.page : '#' + it.value}" data-cat="${it.value}">${it.label}</option>`))
     .join('');
   wrap.insertAdjacentHTML('afterend', `
     <span class="select-label">Seleccioná la categoría</span>
-    <select class="category-filters-select" aria-label="Categoría" onchange="setCategoryFromSelect(this.value)">
+    <select class="category-filters-select" aria-label="Categoría" onchange="setCategoryFromSelect(this)">
       ${selectOptions}
     </select>`);
 }
 
-window.setCategoryFromSelect = function(value) {
+window.setCategoryFromSelect = function(select) {
+  const value = select.value;
   if (value.startsWith('#')) {
     window.setCategory(value.slice(1));
   } else {
+    trackCategoryFilter(select.options[select.selectedIndex].dataset.cat, 'servicios');
     window.location.href = value;
   }
 };
@@ -151,6 +166,7 @@ window.setCategory = function(cat, btn) {
   currentCategory = cat;
   onlyBenefit = false;
   visibleCount = PAGE_SIZE;
+  trackCategoryFilter(cat, 'servicios');
   document.getElementById('benefitFilterBtn').classList.remove('active');
   document.querySelectorAll('#categoryFilters .filter-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -169,13 +185,14 @@ window.toggleBenefitFilter = function() {
 
 window.filterProviders = function() {
   currentSearch = document.getElementById('searchInput').value;
+  // Con un término escrito se busca en todo el directorio: se limpian la
+  // categoría y el filtro de beneficio para no dar "sin resultados" de más.
+  if (currentSearch.trim() && (currentCategory !== 'todos' || onlyBenefit)) {
+    window.setCategory('todos', document.querySelector('#categoryFilters button.filter-btn'));
+  }
   visibleCount = PAGE_SIZE;
   renderProviders();
-  const resultados = allProviders.filter(p =>
-    (currentCategory === 'todos' || categoriesOf(p).includes(currentCategory)) &&
-    (!onlyBenefit || !!p.beneficio) &&
-    matchesSearch(p, currentSearch)
-  ).length;
+  const resultados = allProviders.filter(p => matchesSearch(p, currentSearch)).length;
   trackSearch(currentSearch, resultados, 'servicios', { immediate: true });
 };
 

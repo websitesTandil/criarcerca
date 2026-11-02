@@ -148,6 +148,16 @@ export function trackSearch(term, resultados, pagina, { immediate = false } = {}
   else searchTimer = setTimeout(send, 1500);
 }
 
+// Click en una pastilla/select de categoría (servicios.html). No existía forma
+// de saber si la gente las usa; con esto se puede medir en vez de intuirlo.
+export function trackCategoryFilter(categoria, pagina) {
+  if (typeof gtag !== 'function') return;
+  gtag('event', 'filtro_categoria', {
+    categoria_filtro: categoria,
+    pagina_busqueda: pagina,
+  });
+}
+
 export function trackProviderContact(provider, canal, origen = 'listado') {
   if (typeof gtag !== 'function') return;
   gtag('event', 'contacto_proveedor', {
