@@ -44,10 +44,22 @@ export function optimizedImage(url, width) {
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
 }
 
+// Antes armaba un <div> y le asignaba innerHTML para después leer el texto,
+// pero un <img onerror="..."> dispara el evento con solo asignarlo (no hace
+// falta que el div esté insertado en el documento) — esa versión podía
+// ejecutar HTML malicioso igual. Esta lo limpia como texto puro, sin parsearlo.
 export function stripHtml(html) {
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || '';
+  return (html || '').replace(/<[^>]*>/g, '');
+}
+
+// Escapa texto para interpolarlo en un template de HTML (innerHTML /
+// insertAdjacentHTML) sin que pueda inyectar tags ni romper atributos. Todo
+// dato que venga del formulario público (nombre, descripción, instagram,
+// ubicación, etc.) tiene que pasar por acá antes de ir a un template.
+export function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
 }
 
 // Minúsculas y sin tildes, para que "pasteleria" encuentre "Pastelería".
@@ -66,19 +78,20 @@ export function matchesSearch(p, term) {
 }
 
 export function providerCardHtml(p, contextCategory) {
+  const desc = escapeHtml(stripHtml(p.description).substring(0, 90)) + (p.description.length > 90 ? '...' : '');
   return `
     <div class="provider-card fade-in" onclick="window._openModal('${p.id}')">
       <div class="card-image ${p.image ? '' : (p.color || 'color-1')}">
-        ${p.image ? `<img src="${optimizedImage(p.image, 400)}" alt="${p.name}" loading="lazy" />` : `<span>${p.emoji || '🌿'}</span>`}
+        ${p.image ? `<img src="${optimizedImage(p.image, 400)}" alt="${escapeHtml(p.name)}" loading="lazy" />` : `<span>${p.emoji || '🌿'}</span>`}
         <span class="card-category">${displayLabel(p, contextCategory)}</span>
         ${p.beneficio ? `<span class="card-benefit">🎁 Beneficio</span>` : ''}
       </div>
       <div class="card-body">
-        <h3>${p.name}</h3>
-        ${p.negocio ? `<p class="card-negocio">${p.negocio}</p>` : ''}
-        <p>${stripHtml(p.description).substring(0, 90)}${p.description.length > 90 ? '...' : ''}</p>
+        <h3>${escapeHtml(p.name)}</h3>
+        ${p.negocio ? `<p class="card-negocio">${escapeHtml(p.negocio)}</p>` : ''}
+        <p>${desc}</p>
         <div class="card-footer">
-          <span class="card-location">📍 ${p.location}</span>
+          <span class="card-location">📍 ${escapeHtml(p.location)}</span>
           <span class="card-contact">Ver más</span>
         </div>
       </div>
@@ -104,19 +117,20 @@ export function destacadoCardHtml(p, contextCategory) {
   const isPremium = p.plan === 'premium';
   const tag = isPremium ? 'a' : 'div';
   const linkAttr = isPremium ? `href="/negocio.html?id=${p.id}"` : `onclick="window._openModal('${p.id}')"`;
+  const desc = escapeHtml(stripHtml(p.description).substring(0, 70)) + (p.description.length > 70 ? '...' : '');
   return `
     <${tag} class="destacado-card" ${linkAttr}>
       <div class="destacado-image ${p.image ? '' : (p.color || 'color-1')}">
-        ${p.image ? `<img src="${optimizedImage(p.image, 400)}" alt="${p.name}" />` : `<span>${p.emoji || '🌿'}</span>`}
+        ${p.image ? `<img src="${optimizedImage(p.image, 400)}" alt="${escapeHtml(p.name)}" />` : `<span>${p.emoji || '🌿'}</span>`}
         ${p.plan === 'premium' ? `<span class="destacado-tag">✨ Premium</span>` : ''}
         ${p.beneficio ? `<span class="destacado-benefit">🎁 Beneficio</span>` : ''}
       </div>
       <div class="destacado-body">
         <span class="destacado-cat">${displayLabel(p, contextCategory)}</span>
-        <h3>${p.name}</h3>
-        ${p.negocio ? `<p class="destacado-negocio">${p.negocio}</p>` : ''}
-        <p class="destacado-desc">${stripHtml(p.description).substring(0, 70)}${p.description.length > 70 ? '...' : ''}</p>
-        <span class="destacado-location">📍 ${p.location}</span>
+        <h3>${escapeHtml(p.name)}</h3>
+        ${p.negocio ? `<p class="destacado-negocio">${escapeHtml(p.negocio)}</p>` : ''}
+        <p class="destacado-desc">${desc}</p>
+        <span class="destacado-location">📍 ${escapeHtml(p.location)}</span>
       </div>
     </${tag}>`;
 }
@@ -211,7 +225,7 @@ export function setupModal(getProviderById, origen = 'listado', contextCategory)
       modalHeader.style.background = 'white';
       document.getElementById('modalEmoji').innerHTML = `
         <div style="border:2px solid #e2d8cc;border-radius:16px;padding:16px;background:white;display:flex;align-items:center;justify-content:center">
-          <img src="${optimizedImage(p.image, 400)}" alt="${p.name}" style="max-height:130px;max-width:200px;object-fit:contain" />
+          <img src="${optimizedImage(p.image, 400)}" alt="${escapeHtml(p.name)}" style="max-height:130px;max-width:200px;object-fit:contain" />
         </div>`;
     } else {
       modalHeader.style.background = '';
@@ -223,13 +237,13 @@ export function setupModal(getProviderById, origen = 'listado', contextCategory)
     const modalNegocio = document.getElementById('modalNegocio');
     modalNegocio.textContent = p.negocio || '';
     modalNegocio.style.display = p.negocio ? 'block' : 'none';
-    document.getElementById('modalDesc').innerHTML = p.description;
+    document.getElementById('modalDesc').textContent = p.description;
     document.getElementById('modalInfo').innerHTML = `
-      ${p.beneficio ? `<div class="modal-benefit">🎁 <strong>Beneficio por contactar desde Criar Cerca:</strong> ${p.beneficio}</div>` : ''}
-      <div class="modal-info-row"><span class="label">📍 Zona</span><span>${p.location}</span></div>
+      ${p.beneficio ? `<div class="modal-benefit">🎁 <strong>Beneficio por contactar desde Criar Cerca:</strong> ${escapeHtml(p.beneficio)}</div>` : ''}
+      <div class="modal-info-row"><span class="label">📍 Zona</span><span>${escapeHtml(p.location)}</span></div>
       ${p.instagram ? `<div class="modal-info-row">
         <span class="label">Instagram</span>
-        <a href="https://instagram.com/${p.instagram.replace('@','')}" target="_blank" style="color:var(--green-mid)" onclick="window._trackInstagramLink('${p.id}')">${p.instagram}</a>
+        <a href="https://instagram.com/${encodeURIComponent(p.instagram.replace('@',''))}" target="_blank" style="color:var(--green-mid)" onclick="window._trackInstagramLink('${p.id}')">${escapeHtml(p.instagram)}</a>
       </div>` : ''}
       ${p.plan === 'premium' ? `<a href="/negocio.html?id=${p.id}" class="modal-page-link">Ver más info →</a>` : ''}
     `;

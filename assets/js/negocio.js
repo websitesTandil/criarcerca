@@ -6,7 +6,7 @@ import { firebaseConfig } from "./config.js";
 import { categoryLabel } from "./categories.js";
 import { subcategoryLabel } from "./subcategories.js";
 import { mountPartials } from "./partials.js";
-import { optimizedImage, stripHtml } from "./directory-common.js";
+import { optimizedImage, stripHtml, escapeHtml } from "./directory-common.js";
 
 mountPartials('');
 
@@ -143,7 +143,7 @@ async function loadNegocio() {
     document.getElementById('negocioLocation').textContent = `📍 ${p.location}`;
 
     document.getElementById('negocioImage').innerHTML = p.image
-      ? `<img src="${optimizedImage(p.image, 320)}" alt="${p.name}" />`
+      ? `<img src="${optimizedImage(p.image, 320)}" alt="${escapeHtml(p.name)}" />`
       : `<span>${p.emoji || '🌿'}</span>`;
 
     if (p.beneficio) {
@@ -152,14 +152,14 @@ async function loadNegocio() {
       benefitEl.innerHTML = `🎁 <strong>Beneficio por contactarlo desde Criar Cerca:</strong> ${p.beneficio}`;
     }
 
-    document.getElementById('negocioDesc').innerHTML = p.descripcionExtendida || p.description;
+    document.getElementById('negocioDesc').textContent = p.descripcionExtendida || p.description;
 
     if (Array.isArray(p.galeria) && p.galeria.length > 0) {
       const gallery = document.getElementById('negocioGallery');
       gallery.style.display = 'flex';
       gallery.innerHTML = p.galeria.map((url, i) => `
         <button type="button" class="negocio-gallery-item" onclick="window.openLightbox(${i})">
-          <img src="${optimizedImage(url, 360)}" alt="${p.name} — foto ${i + 1}" loading="lazy" />
+          <img src="${optimizedImage(url, 360)}" alt="${escapeHtml(p.name)} — foto ${i + 1}" loading="lazy" />
         </button>
       `).join('');
       setupLightbox(p.galeria, p.name);

@@ -11,11 +11,19 @@ import { firebaseConfig, cloudinaryConfig } from "./config.js";
 import { CATEGORIES, categoryLabel } from "./categories.js";
 import { subcategoriesFor, subcategoryLabel } from "./subcategories.js";
 import { createMultiSelect } from "./multiselect.js";
+import { escapeHtml } from "./directory-common.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
+
+// Cualquier cuenta de Google puede autenticarse con signInWithPopup; esta
+// lista es quién además queda habilitado a usar el panel. No sustituye a las
+// reglas de seguridad de Firestore (esas son la protección real contra
+// alguien que escriba directo a la base sin pasar por esta pantalla) — hay
+// que revisar también ahí que las reglas chequeen este mismo email.
+const ADMIN_EMAILS = ['andreatoyos@gmail.com'];
 
 // ── Selector de categorías del modal (elegís una o más de una vez) ──
 const editCategoriaSelect = createMultiSelect(document.getElementById('editCategoriaSelect'), CATEGORIES, {
@@ -197,7 +205,7 @@ window.handleEditImageSelect = async function(event) {
 
 // ── OBSERVAR ESTADO DE AUTH ──
 onAuthStateChanged(auth, (user) => {
-  if (user) {
+  if (user && ADMIN_EMAILS.includes(user.email)) {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('adminPanel').style.display = 'block';
     document.getElementById('userEmail').textContent = user.email;
@@ -205,6 +213,12 @@ onAuthStateChanged(auth, (user) => {
     loadSolicitudes();
     loadPublicados();
   } else {
+    if (user) {
+      // Se autenticó con una cuenta de Google que no es la admin: la saca.
+      document.getElementById('loginError').style.display = 'block';
+      document.getElementById('loginError').textContent = 'No tenés acceso al panel de administración.';
+      signOut(auth);
+    }
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('adminPanel').style.display = 'none';
   }
@@ -240,12 +254,17 @@ window.showTab = function(tab, btn) {
 };
 
 // ── CARGAR SOLICITUDES PENDIENTES ──
+// Se guarda en memoria lo que llega de Firestore para que _aprobar lo busque
+// por id, en vez de pasarlo como JSON dentro del onclick: un campo de texto
+// con comillas/entidades HTML podía romper ese atributo e inyectar JS.
+let solicitudesCache = [];
 async function loadSolicitudes() {
   const lista = document.getElementById('listaSolicitudes');
   try {
     const q = query(collection(db, "solicitudes"), where("pendiente", "==", true));
     const snap = await getDocs(q);
     const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    solicitudesCache = docs;
 
     const badge = document.getElementById('badgeSolicitudes');
     badge.textContent = docs.length > 0 ? ` (${docs.length})` : '';
@@ -257,20 +276,20 @@ async function loadSolicitudes() {
 
     lista.innerHTML = docs.map(s => `
       <div class="card" id="sol-${s.id}">
-        ${s.image ? `<div class="card-thumb"><img src="${s.image}" alt="${s.negocio}" /></div>` : ''}
+        ${s.image ? `<div class="card-thumb"><img src="${s.image}" alt="${escapeHtml(s.negocio)}" /></div>` : ''}
         <div class="card-info">
           <div class="card-badge">${categoryLabel(s.categoria)}${s.subcategoria ? ' · ' + subcategoryLabel(s.categoria, s.subcategoria) : ''}${extraCategoriasSuffix((s.categorias || []).slice(1))}</div>${planRequestBadge(s.planSolicitado)}
-          <div class="card-name">${s.nombre || s.negocio}${s.negocio ? ` — ${s.negocio}` : ''}</div>
+          <div class="card-name">${escapeHtml(s.nombre || s.negocio)}${s.negocio ? ` — ${escapeHtml(s.negocio)}` : ''}</div>
           <div class="card-meta">
-            ${s.location ? `📍 ${s.location} · ` : ''}📱 ${s.whatsapp}
-            ${s.instagram ? ` · 📸 ${s.instagram}` : ''}
+            ${s.location ? `📍 ${escapeHtml(s.location)} · ` : ''}📱 ${escapeHtml(s.whatsapp)}
+            ${s.instagram ? ` · 📸 ${escapeHtml(s.instagram)}` : ''}
             · 📅 ${new Date(s.fechaSolicitud).toLocaleDateString('es-AR')}
           </div>
-          <div class="card-desc">${s.descripcion}</div>
-          ${s.beneficio ? `<div class="card-desc">🎁 <strong>Ofrece:</strong> ${s.beneficio}</div>` : ''}
+          <div class="card-desc">${escapeHtml(s.descripcion)}</div>
+          ${s.beneficio ? `<div class="card-desc">🎁 <strong>Ofrece:</strong> ${escapeHtml(s.beneficio)}</div>` : ''}
         </div>
         <div class="card-actions">
-          <button class="btn-approve" onclick="window._aprobar('${s.id}', ${JSON.stringify(s).replace(/"/g, '&quot;')})">
+          <button class="btn-approve" onclick="window._aprobar('${s.id}')">
             ✓ Aprobar
           </button>
           <button class="btn-reject" onclick="window._rechazar('${s.id}')">
@@ -285,12 +304,14 @@ async function loadSolicitudes() {
 }
 
 // ── CARGAR PUBLICADOS ──
+let publicadosCache = [];
 async function loadPublicados() {
   const lista = document.getElementById('listaPublicados');
   try {
     const q = query(collection(db, "providers"), orderBy("fechaCreacion", "desc"));
     const snap = await getDocs(q);
     const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    publicadosCache = docs;
 
     if (docs.length === 0) {
       lista.innerHTML = '<div class="empty-msg">No hay servicios publicados todavía</div>';
@@ -301,17 +322,17 @@ async function loadPublicados() {
       <div class="card" id="pub-${p.id}">
         <div class="card-info">
           <div class="card-badge">${categoryLabel(p.category)}${p.subcategoria ? ' · ' + subcategoryLabel(p.category, p.subcategoria) : ''}${extraCategoriasSuffix((p.categories || []).filter(c => c !== p.category))}</div>
-          <div class="card-name">${p.name}${p.negocio ? ` — ${p.negocio}` : ''}</div>
+          <div class="card-name">${escapeHtml(p.name)}${p.negocio ? ` — ${escapeHtml(p.negocio)}` : ''}</div>
           <div class="card-meta">
-            📍 ${p.location}
-            ${p.whatsapp ? ` · 📱 ${p.whatsapp}` : ''}
-            ${p.instagram ? ` · 📸 ${p.instagram}` : ''}
+            📍 ${escapeHtml(p.location)}
+            ${p.whatsapp ? ` · 📱 ${escapeHtml(p.whatsapp)}` : ''}
+            ${p.instagram ? ` · 📸 ${escapeHtml(p.instagram)}` : ''}
             · Orden: ${p.orden}
           </div>
-          <div class="card-desc">${p.description ? p.description.substring(0, 120) + '...' : ''}</div>
+          <div class="card-desc">${p.description ? escapeHtml(p.description.substring(0, 120)) + '...' : ''}</div>
         </div>
         <div class="card-actions">
-          <button class="btn-edit" onclick="window._editarPublicado('${p.id}', ${JSON.stringify(p).replace(/"/g, '&quot;')})">
+          <button class="btn-edit" onclick="window._editarPublicado('${p.id}')">
             ✏️ Editar
           </button>
           <button class="btn-delete" onclick="window._eliminar('${p.id}')">
@@ -334,7 +355,9 @@ function openEditModal() {
 }
 
 // ── APROBAR → abre modal pre-cargado ──
-window._aprobar = function(id, data) {
+window._aprobar = function(id) {
+  const data = solicitudesCache.find(s => s.id === id);
+  if (!data) return;
   currentEditId = id;
   currentEditCollection = 'solicitudes';
   isApproving = true;
@@ -363,7 +386,9 @@ window._aprobar = function(id, data) {
 };
 
 // ── EDITAR PUBLICADO ──
-window._editarPublicado = function(id, data) {
+window._editarPublicado = function(id) {
+  const data = publicadosCache.find(p => p.id === id);
+  if (!data) return;
   currentEditId = id;
   currentEditCollection = 'providers';
   isApproving = false;
