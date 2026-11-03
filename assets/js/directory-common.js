@@ -35,6 +35,15 @@ function whatsappNumber(raw) {
   return trimmed.startsWith('+') ? digits : `54${digits}`;
 }
 
+// Las fotos se guardan con la URL de Cloudinary tal cual la devuelve la subida
+// (sin transformaciones), así que hoy se bajan en su tamaño/formato original
+// aunque se muestren en una tarjeta de 180px. Esto inserta el ancho máximo
+// necesario + auto-formato/calidad en la URL antes de pedirla.
+export function optimizedImage(url, width) {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
+}
+
 export function stripHtml(html) {
   const tmp = document.createElement('div');
   tmp.innerHTML = html;
@@ -60,7 +69,7 @@ export function providerCardHtml(p, contextCategory) {
   return `
     <div class="provider-card fade-in" onclick="window._openModal('${p.id}')">
       <div class="card-image ${p.image ? '' : (p.color || 'color-1')}">
-        ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : `<span>${p.emoji || '🌿'}</span>`}
+        ${p.image ? `<img src="${optimizedImage(p.image, 400)}" alt="${p.name}" loading="lazy" />` : `<span>${p.emoji || '🌿'}</span>`}
         <span class="card-category">${displayLabel(p, contextCategory)}</span>
         ${p.beneficio ? `<span class="card-benefit">🎁 Beneficio</span>` : ''}
       </div>
@@ -98,7 +107,7 @@ export function destacadoCardHtml(p, contextCategory) {
   return `
     <${tag} class="destacado-card" ${linkAttr}>
       <div class="destacado-image ${p.image ? '' : (p.color || 'color-1')}">
-        ${p.image ? `<img src="${p.image}" alt="${p.name}" />` : `<span>${p.emoji || '🌿'}</span>`}
+        ${p.image ? `<img src="${optimizedImage(p.image, 400)}" alt="${p.name}" />` : `<span>${p.emoji || '🌿'}</span>`}
         ${p.plan === 'premium' ? `<span class="destacado-tag">✨ Premium</span>` : ''}
         ${p.beneficio ? `<span class="destacado-benefit">🎁 Beneficio</span>` : ''}
       </div>
@@ -202,7 +211,7 @@ export function setupModal(getProviderById, origen = 'listado', contextCategory)
       modalHeader.style.background = 'white';
       document.getElementById('modalEmoji').innerHTML = `
         <div style="border:2px solid #e2d8cc;border-radius:16px;padding:16px;background:white;display:flex;align-items:center;justify-content:center">
-          <img src="${p.image}" alt="${p.name}" style="max-height:130px;max-width:200px;object-fit:contain" />
+          <img src="${optimizedImage(p.image, 400)}" alt="${p.name}" style="max-height:130px;max-width:200px;object-fit:contain" />
         </div>`;
     } else {
       modalHeader.style.background = '';

@@ -24,8 +24,10 @@ let currentSearch = '';
 let onlyBenefit = false;
 
 // Cuántas tarjetas se muestran de entrada y cuántas se suman por cada click
-// en "Cargar más" (174 servicios sin cortar era un scroll eterno).
-const PAGE_SIZE = 24;
+// en "Cargar más" (174 servicios sin cortar era un scroll eterno). Se subió de
+// 24 a 100 para que Google pueda rastrear la mayoría del listado sin depender
+// de ese click; con el "Ver más" alcanza para no mostrar los 183 de una.
+const PAGE_SIZE = 100;
 let visibleCount = PAGE_SIZE;
 
 // ── Cargar providers aprobados de Firestore ──

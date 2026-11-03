@@ -33,8 +33,10 @@ let currentSearch = '';
 let onlyBenefit = false;
 
 // Cuántas tarjetas se muestran de entrada y cuántas se suman por cada click
-// en "Cargar más" (categorías grandes como fiestas llegan a 80+ servicios).
-const PAGE_SIZE = 24;
+// en "Cargar más". Se subió de 24 a 100 porque con 24, categorías grandes como
+// fiestas (80+ servicios) dejaban la mayoría afuera del HTML inicial: Google
+// no hace click en "Ver más", así que esos proveedores no eran rastreables.
+const PAGE_SIZE = 100;
 let visibleCount = PAGE_SIZE;
 
 // Placeholder que se ve desde el primer instante, antes de que responda Firestore:

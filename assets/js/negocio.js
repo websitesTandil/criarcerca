@@ -6,6 +6,7 @@ import { firebaseConfig } from "./config.js";
 import { categoryLabel } from "./categories.js";
 import { subcategoryLabel } from "./subcategories.js";
 import { mountPartials } from "./partials.js";
+import { optimizedImage, stripHtml } from "./directory-common.js";
 
 mountPartials('');
 
@@ -53,7 +54,7 @@ function setupLightbox(photos, name) {
 
   function show(i) {
     current = (i + photos.length) % photos.length;
-    img.src = photos[current];
+    img.src = optimizedImage(photos[current], 1200);
     img.alt = `${name} — foto ${current + 1}`;
     counter.textContent = photos.length > 1 ? `${current + 1} / ${photos.length}` : '';
   }
@@ -87,8 +88,39 @@ function setupLightbox(photos, name) {
 }
 
 function showNotFound() {
+  // Sin id válido no hay nada que mostrarle a Google: se desindexa esta carga
+  // puntual en vez de dejar que indexe una página vacía.
+  document.getElementById('negocioRobots').setAttribute('content', 'noindex, follow');
   document.getElementById('negocioLoading').style.display = 'none';
   document.getElementById('negocioNotFound').style.display = 'block';
+}
+
+// Título, descripción, canonical y OG ya están en el HTML con un valor
+// genérico; acá se completan con los datos del negocio para que cada
+// ?id= se indexe como su propia página en vez de todas iguales.
+function setSeoTags(p, id) {
+  const pageUrl = `https://www.criarcerca.com.ar/negocio.html?id=${id}`;
+  const desc = stripHtml(p.descripcionExtendida || p.description).slice(0, 155);
+  document.getElementById('negocioCanonical').href = pageUrl;
+  document.getElementById('negocioMetaDesc').setAttribute('content', desc);
+  document.getElementById('negocioOgUrl').setAttribute('content', pageUrl);
+  document.getElementById('negocioOgTitle').setAttribute('content', `${p.name} — Criar Cerca`);
+  document.getElementById('negocioOgDesc').setAttribute('content', desc);
+  if (p.image) document.getElementById('negocioOgImage').setAttribute('content', optimizedImage(p.image, 600));
+
+  const ld = document.createElement('script');
+  ld.type = 'application/ld+json';
+  ld.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: p.name,
+    description: desc,
+    url: pageUrl,
+    ...(p.image ? { image: optimizedImage(p.image, 600) } : {}),
+    areaServed: { "@type": "City", name: "Tandil", addressCountry: "AR" },
+    ...(p.instagram ? { sameAs: [`https://instagram.com/${p.instagram.replace('@', '')}`] } : {}),
+  });
+  document.head.appendChild(ld);
 }
 
 async function loadNegocio() {
@@ -103,6 +135,7 @@ async function loadNegocio() {
     trackView(p);
 
     document.title = `${p.name} — Criar Cerca`;
+    setSeoTags(p, id);
 
     const label = p.subcategoria ? subcategoryLabel(p.category, p.subcategoria) : categoryLabel(p.category);
     document.getElementById('negocioCat').textContent = label;
@@ -110,7 +143,7 @@ async function loadNegocio() {
     document.getElementById('negocioLocation').textContent = `📍 ${p.location}`;
 
     document.getElementById('negocioImage').innerHTML = p.image
-      ? `<img src="${p.image}" alt="${p.name}" />`
+      ? `<img src="${optimizedImage(p.image, 320)}" alt="${p.name}" />`
       : `<span>${p.emoji || '🌿'}</span>`;
 
     if (p.beneficio) {
@@ -126,7 +159,7 @@ async function loadNegocio() {
       gallery.style.display = 'flex';
       gallery.innerHTML = p.galeria.map((url, i) => `
         <button type="button" class="negocio-gallery-item" onclick="window.openLightbox(${i})">
-          <img src="${url}" alt="${p.name} — foto ${i + 1}" />
+          <img src="${optimizedImage(url, 360)}" alt="${p.name} — foto ${i + 1}" loading="lazy" />
         </button>
       `).join('');
       setupLightbox(p.galeria, p.name);
