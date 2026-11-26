@@ -52,6 +52,14 @@ export function stripHtml(html) {
   return (html || '').replace(/<[^>]*>/g, '');
 }
 
+// Algunas descripciones viejas quedaron guardadas con <br> como texto. Esto
+// los pasa a saltos de línea reales (el modal y la página premium usan
+// white-space: pre-line) y saca cualquier otro tag. El resultado es texto
+// plano: va con textContent o pasa por escapeHtml/boldToHtml.
+export function descToText(html) {
+  return stripHtml((html || '').replace(/<br\s*\/?>/gi, '\n'));
+}
+
 // Escapa texto para interpolarlo en un template de HTML (innerHTML /
 // insertAdjacentHTML) sin que pueda inyectar tags ni romper atributos. Todo
 // dato que venga del formulario público (nombre, descripción, instagram,
@@ -81,11 +89,11 @@ function normalizeText(s) {
 export function matchesSearch(p, term) {
   const q = normalizeText(term).trim();
   if (!q) return true;
-  return normalizeText([p.name, p.negocio, stripHtml(p.description), displayLabel(p), p.location].join(' ')).includes(q);
+  return normalizeText([p.name, p.negocio, descToText(p.description), displayLabel(p), p.location].join(' ')).includes(q);
 }
 
 export function providerCardHtml(p, contextCategory) {
-  const desc = escapeHtml(stripHtml(p.description).substring(0, 90)) + (p.description.length > 90 ? '...' : '');
+  const desc = escapeHtml(descToText(p.description).substring(0, 90)) + (p.description.length > 90 ? '...' : '');
   return `
     <div class="provider-card fade-in" onclick="window._openModal('${p.id}')">
       <div class="card-image ${p.image ? '' : (p.color || 'color-1')}">
@@ -124,7 +132,7 @@ export function destacadoCardHtml(p, contextCategory) {
   const isPremium = p.plan === 'premium';
   const tag = isPremium ? 'a' : 'div';
   const linkAttr = isPremium ? `href="/negocio.html?id=${p.id}"` : `onclick="window._openModal('${p.id}')"`;
-  const desc = escapeHtml(stripHtml(p.description).substring(0, 70)) + (p.description.length > 70 ? '...' : '');
+  const desc = escapeHtml(descToText(p.description).substring(0, 70)) + (p.description.length > 70 ? '...' : '');
   return `
     <${tag} class="destacado-card" ${linkAttr}>
       <div class="destacado-image ${p.image ? '' : (p.color || 'color-1')}">
@@ -244,7 +252,7 @@ export function setupModal(getProviderById, origen = 'listado', contextCategory)
     const modalNegocio = document.getElementById('modalNegocio');
     modalNegocio.textContent = p.negocio || '';
     modalNegocio.style.display = p.negocio ? 'block' : 'none';
-    document.getElementById('modalDesc').textContent = p.description;
+    document.getElementById('modalDesc').textContent = descToText(p.description);
     document.getElementById('modalInfo').innerHTML = `
       ${p.beneficio ? `<div class="modal-benefit">🎁 <strong>Beneficio por contactar desde Criar Cerca:</strong> ${escapeHtml(p.beneficio)}</div>` : ''}
       <div class="modal-info-row"><span class="label">📍 Zona</span><span>${escapeHtml(p.location)}</span></div>
