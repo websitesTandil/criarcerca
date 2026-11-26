@@ -26,7 +26,7 @@ function headerHtml(basePath) {
     </button>
     <nav>
       <a href="${basePath}servicios.html">Servicios</a>
-      <a href="${basePath}libros.html">Libros</a>
+      <!-- <a href="${basePath}libros.html">Libros</a> (oculto hasta el lanzamiento) -->
       <a href="${basePath}planes.html">Planes</a>
       <a href="${basePath}unirse.html">Unirse</a>
       <a href="${basePath}faq.html">FAQ</a>
