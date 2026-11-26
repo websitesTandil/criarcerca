@@ -6,7 +6,7 @@ import { firebaseConfig } from "./config.js";
 import { categoryLabel } from "./categories.js";
 import { subcategoryLabel } from "./subcategories.js";
 import { mountPartials } from "./partials.js";
-import { optimizedImage, stripHtml, escapeHtml } from "./directory-common.js";
+import { optimizedImage, stripHtml, escapeHtml, boldToHtml } from "./directory-common.js";
 
 mountPartials('');
 
@@ -100,7 +100,7 @@ function showNotFound() {
 // ?id= se indexe como su propia página en vez de todas iguales.
 function setSeoTags(p, id) {
   const pageUrl = `https://www.criarcerca.com.ar/negocio.html?id=${id}`;
-  const desc = stripHtml(p.descripcionExtendida || p.description).slice(0, 155);
+  const desc = stripHtml(p.descripcionExtendida || p.description).replace(/\*\*/g, '').slice(0, 155);
   document.getElementById('negocioCanonical').href = pageUrl;
   document.getElementById('negocioMetaDesc').setAttribute('content', desc);
   document.getElementById('negocioOgUrl').setAttribute('content', pageUrl);
@@ -152,7 +152,7 @@ async function loadNegocio() {
       benefitEl.innerHTML = `🎁 <strong>Beneficio por contactarlo desde Criar Cerca:</strong> ${p.beneficio}`;
     }
 
-    document.getElementById('negocioDesc').textContent = p.descripcionExtendida || p.description;
+    document.getElementById('negocioDesc').innerHTML = boldToHtml(p.descripcionExtendida || p.description);
 
     if (Array.isArray(p.galeria) && p.galeria.length > 0) {
       const gallery = document.getElementById('negocioGallery');

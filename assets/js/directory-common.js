@@ -62,6 +62,13 @@ export function escapeHtml(str) {
   }[c]));
 }
 
+// Negrita simple en la descripción extendida de los negocios premium:
+// **texto** → <strong>texto</strong>. Escapa todo primero (sigue sin poder
+// meterse HTML real por ahí) y solo después convierte ese patrón puntual.
+export function boldToHtml(text) {
+  return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+
 // Minúsculas y sin tildes, para que "pasteleria" encuentre "Pastelería".
 function normalizeText(s) {
   return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
