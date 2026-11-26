@@ -44,6 +44,9 @@
       <button class="tab-btn" onclick="showTab('publicados', this)">
         Publicados
       </button>
+      <button class="tab-btn" onclick="showTab('libros', this)">
+        📚 Libros <span id="badgeLibros"></span>
+      </button>
     </div>
 
     <!-- TAB SOLICITUDES -->
@@ -58,6 +61,13 @@
     <div id="tabPublicados" style="display:none">
       <div class="section-title">Servicios publicados en el directorio</div>
       <div id="listaPublicados">
+        <div class="loading"><div class="spinner"></div>Cargando...</div>
+      </div>
+    </div>
+
+    <!-- TAB LIBROS -->
+    <div id="tabLibros" style="display:none">
+      <div id="tabLibrosContenido">
         <div class="loading"><div class="spinner"></div>Cargando...</div>
       </div>
     </div>

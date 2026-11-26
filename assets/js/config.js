@@ -20,5 +20,6 @@ export const emailjsConfig = {
 
 export const cloudinaryConfig = {
   cloud: "duyyacpk0",
-  preset: "criar-cerca"
+  preset: "criar-cerca",
+  librosPreset: "criarcerca_libros"
 };

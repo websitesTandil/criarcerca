@@ -12,11 +12,13 @@ import { CATEGORIES, categoryLabel } from "./categories.js";
 import { subcategoriesFor, subcategoryLabel } from "./subcategories.js";
 import { createMultiSelect } from "./multiselect.js";
 import { escapeHtml } from "./directory-common.js";
+import { initLibrosAdmin, loadLibros } from "./admin-libros.js";
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
+initLibrosAdmin(db);
 
 // Cualquier cuenta de Google puede autenticarse con signInWithPopup; esta
 // lista es quién además queda habilitado a usar el panel. No sustituye a las
@@ -212,6 +214,7 @@ onAuthStateChanged(auth, (user) => {
     document.getElementById('loginError').style.display = 'none';
     loadSolicitudes();
     loadPublicados();
+    loadLibros();
   } else {
     if (user) {
       // Se autenticó con una cuenta de Google que no es la admin: la saca.
@@ -251,6 +254,7 @@ window.showTab = function(tab, btn) {
   btn.classList.add('active');
   document.getElementById('tabSolicitudes').style.display = tab === 'solicitudes' ? 'block' : 'none';
   document.getElementById('tabPublicados').style.display = tab === 'publicados' ? 'block' : 'none';
+  document.getElementById('tabLibros').style.display = tab === 'libros' ? 'block' : 'none';
 };
 
 // ── CARGAR SOLICITUDES PENDIENTES ──

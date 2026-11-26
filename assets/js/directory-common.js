@@ -29,7 +29,7 @@ function displayLabel(p, contextCategory) {
 // pocos casos de WhatsApp no argentino); si no, se le antepone el 54 como
 // siempre. En ambos casos se descarta cualquier espacio/guión/etc. que se
 // haya colado al cargar el dato.
-function whatsappNumber(raw) {
+export function whatsappNumber(raw) {
   const trimmed = (raw || '').trim();
   const digits = trimmed.replace(/\D/g, '');
   return trimmed.startsWith('+') ? digits : `54${digits}`;

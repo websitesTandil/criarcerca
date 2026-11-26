@@ -187,6 +187,7 @@ window.submitForm = async function() {
     // Notificar por mail
     try {
       await emailjs.send(emailjsConfig.serviceId, emailjsConfig.templateId, {
+        asunto: `🌿 Nuevo negocio para aprobar: ${negocio}`,
         negocio: negocio,
         nombre: nombre,
         categoria: categoria,

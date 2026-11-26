@@ -488,3 +488,23 @@
   font-size: 0.78rem;
   color: var(--text-muted);
 }
+
+/* ── Pestaña Libros ── */
+.tabs { flex-wrap: wrap; }
+.lib-grupo { background: var(--white); border: 1.5px dashed var(--green-light); border-radius: 18px; padding: 16px; margin-bottom: 18px; }
+.lib-grupo-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+.lib-grupo-head .btn-approve { width: auto; padding: 8px 16px; }
+.lib-grupo .lib-card { margin-bottom: 8px; background: var(--cream); }
+.lib-card { align-items: center; }
+.lib-fotos { display: flex; gap: 6px; flex-shrink: 0; }
+.lib-fotos img { width: 64px; height: 80px; object-fit: cover; border-radius: 8px; background: var(--sand); display: block; }
+.lib-autor { font-weight: 400; color: var(--text-muted); font-size: 0.88rem; }
+.lib-vence { display: inline-block; font-size: 0.75rem; padding: 3px 10px; border-radius: 20px; background: var(--green-pale); color: var(--green-deep); }
+.lib-vence.pronto { background: var(--blush); color: #7a3a20; font-weight: 500; }
+.lib-vence.vencido { background: var(--red-light); color: var(--red); font-weight: 500; }
+.lib-apagado { opacity: 0.75; }
+.card-meta a { color: var(--green-mid); }
+@media (max-width: 700px) {
+  .lib-card { flex-direction: column; align-items: stretch; }
+  .lib-grupo-head { flex-direction: column; }
+}
