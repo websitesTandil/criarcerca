@@ -174,6 +174,7 @@ function abrirModal(id) {
     : '🔄 Solo para canje';
 
   $('libroModalInfo').innerHTML = `
+    ${l.detalle ? `<div class="libro-modal-detalle">📝 ${escapeHtml(l.detalle)}</div>` : ''}
     <div class="modal-info-row"><span class="label">Estado</span><span>${escapeHtml(estadoLibroTexto(l.estadoLibro))}</span></div>
     ${l.aceptaCanje && l.modalidad !== 'canje' ? '<div class="modal-info-row"><span class="label">Canje</span><span>También acepta canje</span></div>' : ''}
     <div class="modal-info-row"><span class="label">Dueño/a</span><span>${escapeHtml(l.nombre)}${l.zona ? ' · ' + escapeHtml(l.zona) : ''}</span></div>`;

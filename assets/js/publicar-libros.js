@@ -23,7 +23,7 @@ const $ = id => document.getElementById(id);
 // libros: los que ya se "agregaron" a la lista. borrador: el que se está cargando.
 let libros = [];
 const borradorVacio = () => ({
-  titulo: '', autor: '', tipo: '', edad: '', estadoLibro: '', modalidad: '',
+  titulo: '', autor: '', detalle: '', tipo: '', edad: '', estadoLibro: '', modalidad: '',
   precio: '', aceptaCanje: false, fotos: []   // fotos: [{ file, preview }]
 });
 let borrador = borradorVacio();
@@ -114,12 +114,14 @@ $('lfFotoInput').addEventListener('change', e => {
 // ── Inputs de texto del borrador ──
 $('lfTitulo').addEventListener('input', e => { borrador.titulo = e.target.value; limpiarError('lfErrorLibro'); });
 $('lfAutor').addEventListener('input', e => { borrador.autor = e.target.value; });
+$('lfDetalle').addEventListener('input', e => { borrador.detalle = e.target.value; });
 $('lfPrecio').addEventListener('input', e => { borrador.precio = e.target.value; limpiarError('lfErrorLibro'); });
 $('lfAceptaCanje').addEventListener('change', e => { borrador.aceptaCanje = e.target.checked; });
 
 function cargarBorradorEnForm() {
   $('lfTitulo').value = borrador.titulo;
   $('lfAutor').value = borrador.autor;
+  $('lfDetalle').value = borrador.detalle;
   $('lfPrecio').value = borrador.precio;
   $('lfAceptaCanje').checked = borrador.aceptaCanje;
   pintarChips();
@@ -130,7 +132,7 @@ function cargarBorradorEnForm() {
 
 function borradorTieneDatos() {
   const b = borrador;
-  return !!(b.titulo.trim() || b.autor.trim() || b.tipo || b.edad || b.estadoLibro || b.modalidad || b.fotos.length);
+  return !!(b.titulo.trim() || b.autor.trim() || b.detalle.trim() || b.tipo || b.edad || b.estadoLibro || b.modalidad || b.fotos.length);
 }
 
 // Devuelve un texto de error o '' si el libro está completo.
@@ -314,6 +316,7 @@ $('lfEnviar').addEventListener('click', async () => {
       if (zona) data.zona = zona;
       if (l.tipo === 'infantil') data.edad = l.edad;
       if (l.autor.trim()) data.autor = l.autor.trim();
+      if (l.detalle.trim()) data.detalle = l.detalle.trim();
       if (l.modalidad === 'vender') data.precio = Math.round(Number(l.precio));
       batch.set(doc(collection(db, 'libros')), data);
     });

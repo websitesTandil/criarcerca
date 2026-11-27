@@ -167,6 +167,55 @@
   </div>
 </div>
 
+<!-- MODAL EDITAR LIBRO -->
+<div class="modal-overlay" id="libroEditModal">
+  <div class="modal-edit">
+    <h2>Editar libro</h2>
+    <div class="form-group">
+      <label>Fotos</label>
+      <p class="field-hint">Tocá ✕ para sacar una foto (tiene que quedar al menos una).</p>
+      <div class="galeria-preview" id="leFotos"></div>
+    </div>
+    <div class="form-group"><label for="leTitulo">Título</label><input type="text" id="leTitulo" maxlength="120" /></div>
+    <div class="form-group"><label for="leAutor">Autor</label><input type="text" id="leAutor" maxlength="80" /></div>
+    <div class="form-group"><label for="leDetalle">Aclaraciones</label><textarea id="leDetalle" maxlength="300"></textarea></div>
+    <div class="form-group">
+      <label for="leTipo">Tipo</label>
+      <select id="leTipo"></select>
+    </div>
+    <div class="form-group" id="leEdadGroup">
+      <label for="leEdad">Edad</label>
+      <select id="leEdad"></select>
+    </div>
+    <div class="form-group">
+      <label for="leEstadoLibro">Estado del libro</label>
+      <select id="leEstadoLibro"></select>
+    </div>
+    <div class="form-group">
+      <label for="leModalidad">Qué quiere hacer</label>
+      <select id="leModalidad"></select>
+    </div>
+    <div class="form-group" id="lePrecioGroup">
+      <label for="lePrecio">Precio</label>
+      <input type="number" id="lePrecio" min="1" step="1" />
+    </div>
+    <div class="form-group" id="leCanjeGroup">
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:0.9rem;color:var(--text)">
+        <input type="checkbox" id="leAceptaCanje" style="width:auto" /> También acepta canje
+      </label>
+    </div>
+    <div class="form-group"><label for="leNombre">Nombre</label><input type="text" id="leNombre" maxlength="60" /></div>
+    <div class="form-group"><label for="leWhatsapp">WhatsApp</label><input type="text" id="leWhatsapp" maxlength="20" /></div>
+    <div class="form-group"><label for="leInstagram">Instagram</label><input type="text" id="leInstagram" maxlength="40" /></div>
+    <div class="form-group"><label for="leZona">Barrio o zona</label><input type="text" id="leZona" maxlength="60" /></div>
+    <p class="field-hint" style="margin-top:-6px">Los datos de contacto se cambian solo en este libro, no en los otros de la misma familia.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="leCancelar">Cancelar</button>
+      <button class="btn-save" id="leGuardar">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="assets/js/admin.js"></script>
 </body>
 </html>

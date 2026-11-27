@@ -1,12 +1,12 @@
 // Pestaña "Libros" del panel admin (gestion-cc.html).
 // Estados: pendiente → publicado → encontro_familia. Rechazar = borrar el documento.
 import {
-  collection, getDocs, doc, updateDoc, deleteDoc, writeBatch
+  collection, getDocs, doc, updateDoc, deleteDoc, writeBatch, deleteField
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import {
   DIAS_VIGENCIA, publicoTexto, estadoLibroTexto, modalidadTexto, instagramUrl,
   instagramHandle, diasRestantes, fechaTexto, sumarDias, esVisiblePublico,
-  fotoUrl, escapeHtml
+  fotoUrl, escapeHtml, TIPOS, EDADES, ESTADOS_LIBRO, MODALIDADES
 } from "./libros-common.js";
 
 const AVISO_VENCE_DIAS = 7;
@@ -16,6 +16,7 @@ let cache = [];
 export function initLibrosAdmin(firestore) {
   db = firestore;
   document.getElementById('tabLibros').addEventListener('click', onClick);
+  initEditor();
 }
 
 // ── Carga ──
@@ -51,7 +52,130 @@ function datosLibroHtml(l) {
     <div class="card-meta">
       <strong>${escapeHtml(modalidadTexto(l))}</strong>${l.aceptaCanje && l.modalidad !== 'canje' ? ' (+ acepta canje)' : ''}
       · ${publicoTexto(l)} · ${escapeHtml(estadoLibroTexto(l.estadoLibro))}
-    </div>`;
+    </div>
+    ${l.detalle ? `<div class="card-desc" style="margin-bottom:8px">📝 ${escapeHtml(l.detalle)}</div>` : ''}`;
+}
+
+// ── Editor de libro (modal) ──
+const $ = id => document.getElementById(id);
+let editando = null;      // libro que se está editando
+let fotosEdit = [];       // copia de sus fotos (se pueden quitar)
+
+function opciones(select, lista) {
+  select.innerHTML = lista.map(o => `<option value="${o.value}">${escapeHtml(o.label)}</option>`).join('');
+}
+
+function initEditor() {
+  opciones($('leTipo'), TIPOS);
+  opciones($('leEdad'), EDADES);
+  opciones($('leEstadoLibro'), ESTADOS_LIBRO);
+  opciones($('leModalidad'), MODALIDADES);
+  $('leTipo').addEventListener('change', actualizarEditor);
+  $('leModalidad').addEventListener('change', actualizarEditor);
+  $('leCancelar').addEventListener('click', cerrarEditor);
+  $('leGuardar').addEventListener('click', guardarEditor);
+  $('leFotos').addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]');
+    if (!b) return;
+    if (fotosEdit.length <= 1) { alert('Tiene que quedar al menos una foto.'); return; }
+    fotosEdit.splice(Number(b.dataset.i), 1);
+    renderFotosEdit();
+  });
+}
+
+function actualizarEditor() {
+  $('leEdadGroup').style.display = $('leTipo').value === 'crianza' ? 'none' : 'block';
+  const mod = $('leModalidad').value;
+  $('lePrecioGroup').style.display = mod === 'vender' ? 'block' : 'none';
+  $('leCanjeGroup').style.display = mod === 'canje' ? 'none' : 'block';
+}
+
+function renderFotosEdit() {
+  $('leFotos').innerHTML = fotosEdit.map((u, i) => `
+    <div class="galeria-thumb">
+      <img src="${fotoUrl(u, 160)}" alt="Foto ${i + 1}" />
+      <button type="button" data-i="${i}" aria-label="Quitar foto">✕</button>
+    </div>`).join('');
+}
+
+function abrirEditor(l) {
+  if (!l) return;
+  editando = l;
+  fotosEdit = [...(l.fotos || [])];
+  renderFotosEdit();
+  $('leTitulo').value = l.titulo || '';
+  $('leAutor').value = l.autor || '';
+  $('leDetalle').value = l.detalle || '';
+  $('leTipo').value = l.tipo || 'infantil';
+  $('leEdad').value = l.edad || '3-5';
+  $('leEstadoLibro').value = l.estadoLibro || 'bueno';
+  $('leModalidad').value = l.modalidad || 'vender';
+  $('lePrecio').value = l.precio || '';
+  $('leAceptaCanje').checked = !!l.aceptaCanje;
+  $('leNombre').value = l.nombre || '';
+  $('leWhatsapp').value = l.whatsapp || '';
+  $('leInstagram').value = l.instagram || '';
+  $('leZona').value = l.zona || '';
+  actualizarEditor();
+  const overlay = $('libroEditModal');
+  overlay.classList.add('active');
+  overlay.querySelector('.modal-edit').scrollTop = 0;
+}
+
+function cerrarEditor() {
+  $('libroEditModal').classList.remove('active');
+  editando = null;
+}
+
+async function guardarEditor() {
+  if (!editando) return;
+  const titulo = $('leTitulo').value.trim();
+  const nombre = $('leNombre').value.trim();
+  const whatsapp = $('leWhatsapp').value.trim().replace(/[\s-]/g, '');
+  const ig = instagramHandle($('leInstagram').value);
+  const tipo = $('leTipo').value;
+  const modalidad = $('leModalidad').value;
+  const precio = Math.round(Number($('lePrecio').value));
+
+  if (!titulo) return alert('El título no puede quedar vacío.');
+  if (!nombre) return alert('El nombre no puede quedar vacío.');
+  if (!whatsapp && !ig) return alert('Tiene que quedar al menos un contacto (WhatsApp o Instagram).');
+  if (whatsapp && !/^\+?\d{6,15}$/.test(whatsapp)) return alert('El WhatsApp tiene que tener solo números.');
+  if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) return alert('Revisá el usuario de Instagram.');
+  if (modalidad === 'vender' && !(precio > 0)) return alert('Poné un precio (solo números).');
+
+  // Los opcionales vacíos se borran del documento (deleteField) en vez de guardarse vacíos.
+  const opcional = v => v ? v : deleteField();
+  const datos = {
+    titulo,
+    nombre,
+    autor: opcional($('leAutor').value.trim()),
+    detalle: opcional($('leDetalle').value.trim()),
+    zona: opcional($('leZona').value.trim()),
+    whatsapp: opcional(whatsapp),
+    instagram: opcional(ig ? '@' + ig : ''),
+    tipo,
+    edad: tipo === 'crianza' ? deleteField() : $('leEdad').value,
+    estadoLibro: $('leEstadoLibro').value,
+    modalidad,
+    precio: modalidad === 'vender' ? precio : deleteField(),
+    aceptaCanje: modalidad === 'canje' ? false : $('leAceptaCanje').checked,
+    fotos: fotosEdit,
+  };
+
+  const btn = $('leGuardar');
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+  try {
+    await updateDoc(doc(db, 'libros', editando.id), datos);
+    cerrarEditor();
+    await loadLibros();
+  } catch (err) {
+    alert('Error guardando: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Guardar cambios';
+  }
 }
 
 function render() {
@@ -83,6 +207,7 @@ function render() {
           <div class="card-info">${datosLibroHtml(l)}</div>
           <div class="card-actions">
             <button class="btn-approve" data-accion="aprobar" data-id="${l.id}">✓ Aprobar</button>
+            <button class="btn-edit" data-accion="editar" data-id="${l.id}">✏️ Editar</button>
             <button class="btn-reject" data-accion="rechazar" data-id="${l.id}">✕ Rechazar</button>
           </div>
         </div>`).join('')}
@@ -106,6 +231,7 @@ function render() {
         <div class="card-actions">
           <button class="btn-approve" data-accion="encontro" data-id="${l.id}">💛 Encontró familia</button>
           <button class="btn-edit" data-accion="renovar" data-id="${l.id}">↻ Renovar ${DIAS_VIGENCIA} días</button>
+          <button class="btn-edit" data-accion="editar" data-id="${l.id}">✏️ Editar</button>
           <button class="btn-delete" data-accion="eliminar" data-id="${l.id}">🗑 Eliminar</button>
         </div>
       </div>`;
@@ -123,6 +249,7 @@ function render() {
         </div>
         <div class="card-actions">
           <button class="btn-edit" data-accion="republicar" data-id="${l.id}">↩ Volver a publicar</button>
+          <button class="btn-edit" data-accion="editar" data-id="${l.id}">✏️ Editar</button>
           <button class="btn-delete" data-accion="eliminar" data-id="${l.id}">🗑 Eliminar</button>
         </div>
       </div>`;
@@ -150,7 +277,10 @@ async function onClick(e) {
   const libro = cache.find(l => l.id === id);
 
   try {
-    if (accion === 'aprobar') {
+    if (accion === 'editar') {
+      abrirEditor(libro);
+      return;
+    } else if (accion === 'aprobar') {
       await updateDoc(doc(db, 'libros', id), datosPublicar());
     } else if (accion === 'aprobar-grupo') {
       const batch = writeBatch(db);
