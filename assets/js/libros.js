@@ -52,10 +52,10 @@ renderFiltro($('filtroEdad'), OPC_EDAD, () => filtroEdad, v => { filtroEdad = v;
 renderFiltro($('filtroModalidad'), OPC_MODALIDAD, () => filtroModalidad, v => { filtroModalidad = v; });
 
 function pasaFiltros(l) {
-  // "No aplica" (todas las edades) aparece en cualquier filtro de edad infantil.
+  // "No aplica" (todas las edades) y los infantiles sin edad aparecen en cualquier filtro de edad.
   let okEdad = true;
   if (filtroEdad === 'crianza') okEdad = esCrianza(l);
-  else if (filtroEdad !== 'todas') okEdad = !esCrianza(l) && (l.edad === filtroEdad || l.edad === 'no_aplica');
+  else if (filtroEdad !== 'todas') okEdad = !esCrianza(l) && (!l.edad || l.edad === filtroEdad || l.edad === 'no_aplica');
   let okMod = true;
   if (filtroModalidad === 'vender') okMod = l.modalidad === 'vender';
   if (filtroModalidad === 'regalar') okMod = l.modalidad === 'regalar';

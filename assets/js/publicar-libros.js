@@ -36,7 +36,8 @@ function renderChips(container, opciones, campo) {
   container.addEventListener('click', e => {
     const btn = e.target.closest('.lf-chip');
     if (!btn) return;
-    borrador[campo] = btn.dataset.value;
+    // La edad es opcional: tocar la opción ya elegida la desmarca.
+    borrador[campo] = (campo === 'edad' && borrador.edad === btn.dataset.value) ? '' : btn.dataset.value;
     pintarChips();
     if (campo === 'modalidad') actualizarModalidad();
     if (campo === 'tipo') actualizarTipo();
@@ -141,7 +142,6 @@ function validarBorrador() {
   if (b.fotos.length === 0) return 'Sumá al menos una foto del libro.';
   if (!b.titulo.trim()) return 'Escribí el título del libro.';
   if (!b.tipo) return 'Elegí si es un libro infantil o de crianza.';
-  if (b.tipo === 'infantil' && !b.edad) return 'Elegí para qué edad es.';
   if (!b.estadoLibro) return 'Elegí en qué estado está.';
   if (!b.modalidad) return 'Elegí si lo vendés, lo regalás o lo canjeás.';
   if (b.modalidad === 'vender') {
@@ -314,7 +314,7 @@ $('lfEnviar').addEventListener('click', async () => {
       if (whatsapp) data.whatsapp = whatsapp;
       if (ig) data.instagram = '@' + ig;
       if (zona) data.zona = zona;
-      if (l.tipo === 'infantil') data.edad = l.edad;
+      if (l.tipo === 'infantil' && l.edad) data.edad = l.edad;
       if (l.autor.trim()) data.autor = l.autor.trim();
       if (l.detalle.trim()) data.detalle = l.detalle.trim();
       if (l.modalidad === 'vender') data.precio = Math.round(Number(l.precio));

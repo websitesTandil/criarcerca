@@ -15,7 +15,8 @@ export const esCrianza = l => l.tipo === 'crianza';
 
 // "3–5 años", "Todas las edades" o "Crianza": para quién es el libro.
 export function publicoTexto(l) {
-  return esCrianza(l) ? 'Crianza' : edadTexto(l.edad);
+  if (esCrianza(l)) return 'Crianza';
+  return l.edad ? edadTexto(l.edad) : 'Infantil';
 }
 
 export const EDADES = [

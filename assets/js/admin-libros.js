@@ -67,7 +67,7 @@ function opciones(select, lista) {
 
 function initEditor() {
   opciones($('leTipo'), TIPOS);
-  opciones($('leEdad'), EDADES);
+  opciones($('leEdad'), [{ value: '', label: 'Sin especificar' }, ...EDADES]);
   opciones($('leEstadoLibro'), ESTADOS_LIBRO);
   opciones($('leModalidad'), MODALIDADES);
   $('leTipo').addEventListener('change', actualizarEditor);
@@ -107,7 +107,7 @@ function abrirEditor(l) {
   $('leAutor').value = l.autor || '';
   $('leDetalle').value = l.detalle || '';
   $('leTipo').value = l.tipo || 'infantil';
-  $('leEdad').value = l.edad || '3-5';
+  $('leEdad').value = l.edad || '';
   $('leEstadoLibro').value = l.estadoLibro || 'bueno';
   $('leModalidad').value = l.modalidad || 'vender';
   $('lePrecio').value = l.precio || '';
@@ -155,7 +155,7 @@ async function guardarEditor() {
     whatsapp: opcional(whatsapp),
     instagram: opcional(ig ? '@' + ig : ''),
     tipo,
-    edad: tipo === 'crianza' ? deleteField() : $('leEdad').value,
+    edad: (tipo === 'crianza' || !$('leEdad').value) ? deleteField() : $('leEdad').value,
     estadoLibro: $('leEstadoLibro').value,
     modalidad,
     precio: modalidad === 'vender' ? precio : deleteField(),
