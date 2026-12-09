@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link rel="icon" type="image/x-icon" href="assets/img/favicon.ico">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a3d30">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regalos para esta Navidad — Criar Cerca</title>
+<meta name="description" content="Ideas y promociones de emprendimientos de Tandil para regalar en Navidad. Consultá directo por WhatsApp." />
+<meta name="keywords" content="regalos de navidad Tandil, ideas para regalar Tandil, emprendimientos Tandil navidad, criar cerca" />
+<meta name="author" content="Criar Cerca" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://www.criarcerca.com.ar/regalos-navidad.html" />
+
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.criarcerca.com.ar/regalos-navidad.html" />
+<meta property="og:title" content="Regalos para esta Navidad — Criar Cerca" />
+<meta property="og:description" content="Ideas y promociones de emprendimientos locales de Tandil para esta Navidad." />
+<meta property="og:image" content="https://www.criarcerca.com.ar/assets/img/banner-navidad.jpg" />
+<meta property="og:locale" content="es_AR" />
+<meta property="og:site_name" content="Criar Cerca" />
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-S4E7W0PR5W"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  var cfg = {};
+  try {
+    var q = new URLSearchParams(location.search).get('internal');
+    if (q === '1') localStorage.setItem('cc_internal', '1');
+    if (q === '0') localStorage.removeItem('cc_internal');
+    if (localStorage.getItem('cc_internal') === '1' || /^(localhost|127.0.0.1)$/.test(location.hostname)) cfg.traffic_type = 'internal';
+  } catch (e) {}
+  gtag('config', 'G-S4E7W0PR5W', cfg);
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/regalos-navidad.css">
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<section class="search-section rn-hero">
+  <h1>🎄 Regalos para esta Navidad</h1>
+  <p>Ideas y promociones de emprendimientos de Tandil para esta temporada. Consultá directo por WhatsApp.</p>
+</section>
+
+<section class="providers-section">
+  <div class="section-header">
+    <h2>Lo que están ofreciendo</h2>
+    <span id="rnCount">Cargando...</span>
+  </div>
+  <div class="rn-grid" id="rnGrid">
+    <div class="loading-state" style="grid-column: 1/-1;">
+      <div class="loading-spinner"></div>
+      <p>Cargando...</p>
+    </div>
+  </div>
+</section>
+
+<section class="rn-cerrado" id="rnCerrado" style="display:none">
+  <div class="icon">🎄</div>
+  <h2>Esta sección ya cerró</h2>
+  <p>Te esperamos para la próxima Navidad. Mientras tanto, mirá el resto del directorio.</p>
+  <a href="servicios.html">Ver todos los servicios →</a>
+</section>
+
+<footer id="siteFooter"></footer>
+<div id="siteWhatsapp"></div>
+
+<!-- MODAL DE REGALO -->
+<div class="modal-overlay" id="rnModalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rnModalNegocio">
+    <div class="rn-modal-fotos">
+      <button class="modal-close" id="rnModalClose" aria-label="Cerrar">✕</button>
+      <img class="rn-modal-main" id="rnModalImg" src="" alt="" />
+      <div class="rn-modal-thumbs" id="rnModalThumbs"></div>
+    </div>
+    <div class="modal-body">
+      <h2 id="rnModalNegocio"></h2>
+      <p class="rn-modal-texto" id="rnModalTexto"></p>
+      <div id="rnModalInstagram"></div>
+      <a href="#" class="modal-contact-btn" id="rnModalContact" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="assets/js/regalos-navidad.js"></script>
+<script src="assets/js/nav-toggle.js"></script>
+</body>
+</html>

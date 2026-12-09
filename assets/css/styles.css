@@ -1853,3 +1853,64 @@
   .home-libros-text h2 { font-size: 1.4rem; }
   .home-libros-ctas { width: 100%; }
 }
+
+/* ── Banner "Regalos de Navidad" ── */
+.home-navidad { padding: 28px 32px 8px; background: var(--cream); }
+.home-navidad-link {
+  display: block;
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  text-decoration: none;
+  aspect-ratio: 16 / 6;
+}
+.home-navidad-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.home-navidad-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(20,30,22,0.85) 0%, rgba(20,30,22,0.5) 55%, rgba(20,30,22,0.1) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 40px;
+  max-width: 580px;
+}
+.home-navidad-tag {
+  display: inline-block;
+  background: var(--terracotta);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 50px;
+  margin-bottom: 10px;
+}
+.home-navidad-overlay h2 { font-family: 'Playfair Display', serif; color: #fff; font-size: 1.9rem; margin-bottom: 8px; }
+.home-navidad-overlay p { color: rgba(255,255,255,0.88); font-size: 0.95rem; line-height: 1.5; margin-bottom: 18px; }
+.home-navidad-btn {
+  display: inline-block;
+  background: var(--blush);
+  color: var(--green-deep);
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 11px 24px;
+  border-radius: 50px;
+  transition: background 0.2s;
+}
+.home-navidad-link:hover .home-navidad-btn { background: var(--cream); }
+@media (max-width: 700px) {
+  .home-navidad { padding: 20px 16px 4px; }
+  .home-navidad-link { aspect-ratio: 4 / 5; border-radius: 18px; }
+  .home-navidad-overlay {
+    max-width: none;
+    padding: 24px;
+    background: linear-gradient(180deg, rgba(20,30,22,0.25) 0%, rgba(20,30,22,0.55) 55%, rgba(20,30,22,0.9) 100%);
+    justify-content: flex-end;
+  }
+  .home-navidad-overlay h2 { font-size: 1.5rem; }
+}

@@ -107,6 +107,29 @@
   </div>
 </section>
 
+<!-- REGALOS DE NAVIDAD -->
+<section class="home-navidad" id="homeNavidad">
+  <a href="regalos-navidad.html" class="home-navidad-link" id="homeNavidadLink">
+    <img src="assets/img/banner-navidad.jpg" alt="" class="home-navidad-img" />
+    <div class="home-navidad-overlay">
+      <span class="home-navidad-tag">🎄 Temporada de regalos</span>
+      <h2>Regalos para esta Navidad</h2>
+      <p>Ideas y promociones de emprendimientos de Tandil para esta Navidad.</p>
+      <span class="home-navidad-btn">Ver propuestas →</span>
+    </div>
+  </a>
+</section>
+<script type="module">
+  import { estaVigente } from './assets/js/regalos-navidad-common.js';
+  if (!estaVigente()) {
+    document.getElementById('homeNavidad').style.display = 'none';
+  } else {
+    document.getElementById('homeNavidadLink').addEventListener('click', () => {
+      if (typeof gtag === 'function') gtag('event', 'rn_banner_home');
+    });
+  }
+</script>
+
 <!-- DESTACADOS -->
 <section class="destacados-section" id="destacadosSection" style="display:none">
   <h2>Negocios destacados ✨</h2>

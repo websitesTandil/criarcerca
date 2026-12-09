@@ -47,6 +47,9 @@
       <button class="tab-btn" onclick="showTab('libros', this)">
         📚 Libros <span id="badgeLibros"></span>
       </button>
+      <button class="tab-btn" onclick="showTab('regalos', this)">
+        🎁 Regalos Navidad
+      </button>
     </div>
 
     <!-- TAB SOLICITUDES -->
@@ -68,6 +71,51 @@
     <!-- TAB LIBROS -->
     <div id="tabLibros" style="display:none">
       <div id="tabLibrosContenido">
+        <div class="loading"><div class="spinner"></div>Cargando...</div>
+      </div>
+    </div>
+
+    <!-- TAB REGALOS DE NAVIDAD -->
+    <div id="tabRegalos" style="display:none">
+      <div class="section-title">Cargar un regalo o promoción</div>
+      <div class="form-group">
+        <label for="rnNegocioInput">Negocio</label>
+        <p class="field-hint">Si ya está en el directorio, elegilo de la lista para autocompletar el WhatsApp. Si es nuevo (no está en la web), escribí el nombre y completá el WhatsApp vos misma.</p>
+        <input type="text" id="rnNegocioInput" list="rnNegociosList" placeholder="Nombre del negocio" />
+        <datalist id="rnNegociosList"></datalist>
+      </div>
+      <div class="form-group">
+        <label for="rnWhatsapp">WhatsApp</label>
+        <p class="field-hint">Solo números, con código de área. Ej: 2494123456</p>
+        <input type="text" id="rnWhatsapp" placeholder="Ej: 2494123456" />
+      </div>
+      <div class="form-group">
+        <label for="rnInstagram">Instagram (opcional)</label>
+        <p class="field-hint">Usuario, con o sin @. Ej: @minegocio</p>
+        <input type="text" id="rnInstagram" placeholder="Ej: @minegocio" />
+      </div>
+      <div class="form-group">
+        <label for="rnFotosInput">Fotos (hasta 10)</label>
+        <p class="field-hint">Subí las fotos que te mande el emprendimiento por WhatsApp.</p>
+        <input type="file" id="rnFotosInput" accept="image/*" multiple />
+        <div id="rnFotosProgress" style="display:none">
+          <div class="upload-bar"><div class="upload-bar-fill" id="rnFotosBarFill"></div></div>
+          <p id="rnFotosStatus"></p>
+        </div>
+        <div id="rnFotosPreview" class="galeria-preview"></div>
+      </div>
+      <div class="form-group">
+        <label for="rnTexto">Texto corto</label>
+        <p class="field-hint">Un producto, una promo, lo que te hayan contado. Ej: "3 cuotas sin interés en toda la tienda".</p>
+        <textarea id="rnTexto"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="btn-save" id="rnGuardar" style="flex:none;padding:12px 26px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;border:none">Agregar</button>
+        <button class="btn-cancel" id="rnCancelar" style="display:none;flex:none;padding:12px 26px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer">Cancelar edición</button>
+      </div>
+
+      <div class="section-title" style="margin-top:36px">Ya cargados</div>
+      <div id="listaRegalos">
         <div class="loading"><div class="spinner"></div>Cargando...</div>
       </div>
     </div>
