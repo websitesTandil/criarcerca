@@ -76,10 +76,12 @@
 
 <!-- MODAL DE REGALO -->
 <div class="modal-overlay" id="rnModalOverlay">
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rnModalNegocio">
+  <div class="modal rn-modal" role="dialog" aria-modal="true" aria-labelledby="rnModalNegocio">
     <div class="rn-modal-fotos">
       <button class="modal-close" id="rnModalClose" aria-label="Cerrar">✕</button>
+      <button class="rn-nav-arrow rn-nav-prev" id="rnModalPrev" aria-label="Foto anterior">‹</button>
       <img class="rn-modal-main" id="rnModalImg" src="" alt="" />
+      <button class="rn-nav-arrow rn-nav-next" id="rnModalNext" aria-label="Foto siguiente">›</button>
       <div class="rn-modal-thumbs" id="rnModalThumbs"></div>
     </div>
     <div class="modal-body">
@@ -89,6 +91,14 @@
       <a href="#" class="modal-contact-btn" id="rnModalContact" target="_blank" rel="noopener">Consultar por WhatsApp</a>
     </div>
   </div>
+</div>
+
+<!-- LIGHTBOX (foto a pantalla completa) -->
+<div class="rn-lightbox" id="rnLightbox">
+  <button class="rn-lightbox-close" id="rnLightboxClose" aria-label="Cerrar">✕</button>
+  <button class="rn-nav-arrow rn-nav-prev" id="rnLightboxPrev" aria-label="Foto anterior">‹</button>
+  <img id="rnLightboxImg" src="" alt="" />
+  <button class="rn-nav-arrow rn-nav-next" id="rnLightboxNext" aria-label="Foto siguiente">›</button>
 </div>
 
 <script type="module" src="assets/js/regalos-navidad.js"></script>

@@ -44,15 +44,68 @@
 .rn-cerrado a { display: inline-block; background: var(--green-deep); color: var(--cream); padding: 12px 26px; border-radius: 50px; text-decoration: none; font-weight: 500; }
 
 /* Modal */
+.rn-modal { max-width: 640px; }
 .rn-modal-fotos { background: var(--sand); position: relative; }
-.rn-modal-main { width: 100%; max-height: 360px; object-fit: contain; display: block; background: var(--sand); }
-.rn-modal-thumbs { display: flex; gap: 8px; padding: 10px; justify-content: center; background: var(--cream); }
+.rn-modal-main {
+  width: 100%; max-height: 70vh; object-fit: contain; display: block; background: var(--sand);
+  cursor: zoom-in; touch-action: pan-y; -webkit-user-drag: none; user-select: none;
+}
+.rn-modal-thumbs { display: flex; gap: 8px; padding: 10px; justify-content: center; background: var(--cream); flex-wrap: wrap; }
 .rn-modal-thumbs img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; cursor: pointer; opacity: 0.6; border: 2px solid transparent; }
 .rn-modal-thumbs img.active { opacity: 1; border-color: var(--terracotta); }
 .rn-modal-texto { font-size: 0.92rem; color: var(--text); line-height: 1.5; white-space: pre-line; margin-bottom: 18px; }
+#rnModalInstagram:not(:empty) { margin-bottom: 18px; }
+
+/* Lightbox: clic en la foto principal para verla a pantalla completa */
+.rn-lightbox {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(20,20,18,0.92);
+  z-index: 600;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.rn-lightbox.active { display: flex; }
+.rn-lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; touch-action: pan-y; -webkit-user-drag: none; user-select: none; }
+.rn-lightbox-close {
+  position: absolute; top: 20px; right: 24px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: none;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+/* Flechas para pasar de foto en foto con el mouse (en el celu ya se puede deslizar) */
+.rn-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  border: none;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition: background 0.2s;
+}
+.rn-nav-arrow:hover { background: rgba(0,0,0,0.55); }
+.rn-nav-prev { left: 10px; }
+.rn-nav-next { right: 10px; }
 
 @media (max-width: 600px) {
   .rn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .rn-card-body { padding: 10px 12px 12px; }
   .rn-card-body h3 { font-size: 0.92rem; }
+  .rn-modal-main { max-height: 50vh; }
+  .rn-nav-arrow { display: none !important; }
 }
