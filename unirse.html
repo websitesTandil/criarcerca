@@ -114,12 +114,13 @@
       </div>
       <div class="form-group">
         <label>Contanos qué ofrecés</label>
-        <textarea id="descripcion" placeholder="Describí brevemente tu servicio, zona de atención, etc."></textarea>
+        <p class="field-hint">Breve, 2 o 3 frases (<span id="descripcionCount">0</span>/300). Si querés una descripción más larga para tu ficha, mirá el plan Premium.</p>
+        <textarea id="descripcion" maxlength="300" placeholder="Describí brevemente tu servicio, zona de atención, etc."></textarea>
       </div>
       <div class="form-group">
         <label>¿Querés ofrecer un beneficio, descuento o regalo a quienes te contacten por acá? <span style="font-weight:300;text-transform:none;letter-spacing:0">(opcional)</span></label>
-        <p class="field-hint">Detallalo aquí. Se va a mostrar en tu tarjeta y ficha del directorio.</p>
-        <input type="text" id="beneficio" placeholder="Ej: 10% de descuento, envío gratis..." />
+        <p class="field-hint">Detallalo aquí. Se va a mostrar en tu tarjeta y ficha del directorio (<span id="beneficioCount">0</span>/120).</p>
+        <input type="text" id="beneficio" maxlength="120" placeholder="Ej: 10% de descuento, envío gratis..." />
       </div>
       <div class="form-group">
         <label>Logo o foto de tu negocio <span style="font-weight:300;text-transform:none;letter-spacing:0">(opcional)</span></label>

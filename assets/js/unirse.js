@@ -38,6 +38,17 @@ function updateSubcategoriaVisibility() {
   }
 }
 
+// ── Contador en vivo para los campos con límite de caracteres ──
+function habilitarContador(inputId, countId) {
+  const input = document.getElementById(inputId);
+  const count = document.getElementById(countId);
+  const actualizar = () => { count.textContent = input.value.length; };
+  input.addEventListener('input', actualizar);
+  actualizar();
+}
+habilitarContador('descripcion', 'descripcionCount');
+habilitarContador('beneficio', 'beneficioCount');
+
 // ── Plan: viene preseleccionado desde planes.html (?plan=estandar|premium|free) ──
 const PLAN_INFO = {
   estandar: { label: 'Estándar', precio: '$5.000/mes' },
@@ -129,9 +140,9 @@ window.submitForm = async function() {
   const subcategoria = subcategorias[0] || '';
   const ubicacion = document.getElementById('ubicacion').value.trim();
   const whatsapp = document.getElementById('whatsapp').value.trim();
-  const descripcion = document.getElementById('descripcion').value.trim();
+  const descripcion = document.getElementById('descripcion').value.trim().slice(0, 300);
   const instagram = document.getElementById('instagram').value.trim();
-  const beneficio = document.getElementById('beneficio').value.trim();
+  const beneficio = document.getElementById('beneficio').value.trim().slice(0, 120);
   const planSolicitado = planSelect.value;
 
   if (!nombre || !negocio || !categoria || !ubicacion || !whatsapp || !descripcion) {
