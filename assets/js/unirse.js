@@ -61,9 +61,17 @@ if (requestedPlan === 'free' || PLAN_INFO[requestedPlan]) planSelect.value = req
 window.updatePlanBanner = function() {
   const info = PLAN_INFO[planSelect.value];
   const banner = document.getElementById('planBanner');
-  if (!info) { banner.style.display = 'none'; return; }
-  banner.style.display = 'block';
-  banner.innerHTML = `<strong>Plan ${info.label} (${info.precio})</strong>: completá tus datos y después coordinamos el pago por WhatsApp.`;
+  if (info) {
+    banner.style.display = 'block';
+    banner.innerHTML = `<strong>Plan ${info.label} (${info.precio})</strong>: completá tus datos y después coordinamos el pago por WhatsApp.`;
+    return;
+  }
+  if (planSelect.value === 'free') {
+    banner.style.display = 'block';
+    banner.innerHTML = `<strong>Plan Gratis</strong>: tu descripción se muestra hasta 300 caracteres y no aparecés destacado. Si querés una ficha propia con más fotos y descripción, mirá los <a href="planes.html" style="color:var(--blush)">planes pagos</a>.`;
+    return;
+  }
+  banner.style.display = 'none';
 };
 updatePlanBanner();
 
